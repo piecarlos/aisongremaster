@@ -1,4 +1,4 @@
-name: Release Windows & Linux Standalone
+name: Release Windows (x64 & ARM64) & Linux
 
 on:
   push:
@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 jobs:
-  build-windows:
+  build-windows-x64:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -18,20 +18,41 @@ jobs:
       - name: Install Rust stable
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Build Windows release binary
+      - name: Build Windows x86_64 release binary
         run: cargo build --release
 
-      - name: Prepare Windows standalone executable
+      - name: Prepare Windows x86_64 executable
         shell: pwsh
-        run: Copy-Item target\release\ai_song_remaster.exe AISongRemaster.exe
+        run: Copy-Item target\release\ai_song_remaster.exe AISongRemaster-windows-x86_64.exe
 
-      - name: Upload Windows artifact
+      - name: Upload Windows x86_64 artifact
         uses: actions/upload-artifact@v4
         with:
-          name: windows-bin
-          path: AISongRemaster.exe
+          name: windows-x64-bin
+          path: AISongRemaster-windows-x86_64.exe
 
-  build-linux:
+  build-windows-arm64:
+    runs-on: windows-11-arm
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build Windows ARM64 release binary
+        run: cargo build --release
+
+      - name: Prepare Windows ARM64 executable
+        shell: pwsh
+        run: Copy-Item target\release\ai_song_remaster.exe AISongRemaster-windows-arm64.exe
+
+      - name: Upload Windows ARM64 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-arm64-bin
+          path: AISongRemaster-windows-arm64.exe
+
+  build-linux-x64:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -44,7 +65,7 @@ jobs:
       - name: Install Rust stable
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Build Linux release binary
+      - name: Build Linux x86_64 release binary
         run: cargo build --release
 
       - name: Package Linux standalone binary
@@ -56,13 +77,13 @@ jobs:
       - name: Upload Linux artifact
         uses: actions/upload-artifact@v4
         with:
-          name: linux-bin
+          name: linux-x64-bin
           path: |
             AISongRemaster-linux-x86_64
             AISongRemaster-linux-x86_64.tar.gz
 
   release:
-    needs: [build-windows, build-linux]
+    needs: [build-windows-x64, build-windows-arm64, build-linux-x64]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:

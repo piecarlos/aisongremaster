@@ -33,8 +33,10 @@ A lightweight, **100% standalone Windows & Linux desktop audio mastering studio*
 ## Quick Start
 
 ### Windows 10 / 11
-1. Download `AISongRemaster.exe` from the [Releases](https://github.com/piecarlos/aisongremaster/releases) page.
-2. Double-click `AISongRemaster.exe`.
+1. Download the right binary from the [Releases](https://github.com/piecarlos/aisongremaster/releases) page:
+   - **Intel / AMD (64-bit):** `AISongRemaster-windows-x86_64.exe`
+   - **ARM64 (Snapdragon / Surface ARM):** `AISongRemaster-windows-arm64.exe`
+2. Double-click the `.exe` — no installation required.
 
 ### Linux (x86_64)
 1. Download `AISongRemaster-linux-x86_64.tar.gz` from [Releases](https://github.com/piecarlos/aisongremaster/releases).
