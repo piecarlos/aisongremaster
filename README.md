@@ -1,6 +1,6 @@
 # AI Song Remaster
 
-A lightweight, **100% standalone Windows desktop audio mastering studio** written in Rust + WebView2. Designed for mastering AI-generated songs and stereo mixes to commercial loudness with zero external dependencies — **download a single `.exe` and run**.
+A lightweight, **100% standalone Windows & Linux desktop audio mastering studio** written in Rust + WebView2 / WebKitGTK. Designed for mastering AI-generated songs and stereo mixes to commercial loudness with zero external dependencies — **download and run**.
 
 ![AI Song Remaster Studio](assets/screenshot.png)
 
@@ -30,14 +30,27 @@ A lightweight, **100% standalone Windows desktop audio mastering studio** writte
 | **Streaming Safe** | `-14.0 LUFS` | `-1.0 dBTP` | Spotify, Apple Music, Tidal (zero loudness penalty) |
 | **Smooth / Acoustic** | `-12.0 LUFS` | `-1.0 dBTP` | Acoustic, Lo-Fi, Jazz, Vocal-focused mixes |
 
-## Quick Start (Windows 10 / 11)
+## Quick Start
 
+### Windows 10 / 11
 1. Download `AISongRemaster.exe` from the [Releases](https://github.com/piecarlos/aisongremaster/releases) page.
 2. Double-click `AISongRemaster.exe`.
-3. Drag and drop an `.mp3`, `.wav`, `.flac`, or `.ogg` track anywhere into the window.
-4. Pick a preset (or open **Fine-Tune EQ & Dynamics**) and click **MASTER TRACK**.
-5. Compare **Deck A (Before)** vs. **Deck B (After)** live using the crossfader or Play buttons.
-6. Click **Open Output** to access your mastered 24-bit WAV and 320 kbps MP3 files in `Documents\AI Song Remaster\output`.
+
+### Linux (x86_64)
+1. Download `AISongRemaster-linux-x86_64.tar.gz` from [Releases](https://github.com/piecarlos/aisongremaster/releases).
+2. Extract and run:
+   ```bash
+   tar -xzf AISongRemaster-linux-x86_64.tar.gz
+   chmod +x AISongRemaster-linux-x86_64
+   ./AISongRemaster-linux-x86_64
+   ```
+   *(Requires system `webkit2gtk-4.1` / `gtk3` — pre-installed on most modern desktop distros.)*
+
+### Workflow
+1. Drag and drop an `.mp3`, `.wav`, `.flac`, or `.ogg` track anywhere into the window.
+2. Pick a preset (or open **Fine-Tune EQ & Dynamics**) and click **MASTER TRACK**.
+3. Compare **Deck A (Before)** vs. **Deck B (After)** live using the crossfader or Play buttons.
+4. Click **Open Output** to access your mastered 24-bit WAV and 320 kbps MP3 files in `Documents/AI Song Remaster/output`.
 
 ## Build from Source
 

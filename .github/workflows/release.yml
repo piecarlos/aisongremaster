@@ -1,4 +1,4 @@
-name: Release Windows Standalone
+name: Release Windows & Linux Standalone
 
 on:
   push:
@@ -18,16 +18,62 @@ jobs:
       - name: Install Rust stable
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Build release binary
+      - name: Build Windows release binary
         run: cargo build --release
 
-      - name: Prepare standalone executable
+      - name: Prepare Windows standalone executable
         shell: pwsh
         run: Copy-Item target\release\ai_song_remaster.exe AISongRemaster.exe
 
-      - name: Create GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-bin
+          path: AISongRemaster.exe
+
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install WebKitGTK & ALSA build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libasound2-dev pkg-config
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build Linux release binary
+        run: cargo build --release
+
+      - name: Package Linux standalone binary
+        run: |
+          cp target/release/ai_song_remaster AISongRemaster-linux-x86_64
+          chmod +x AISongRemaster-linux-x86_64
+          tar -czvf AISongRemaster-linux-x86_64.tar.gz AISongRemaster-linux-x86_64
+
+      - name: Upload Linux artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-bin
+          path: |
+            AISongRemaster-linux-x86_64
+            AISongRemaster-linux-x86_64.tar.gz
+
+  release:
+    needs: [build-windows, build-linux]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: AISongRemaster.exe
+          files: dist/*
           generate_release_notes: true

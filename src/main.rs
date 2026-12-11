@@ -1,4 +1,4 @@
-#![windows_subsystem = "windows"]
+#![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
 
 mod audio_engine;
 mod mastering_dsp;
@@ -105,13 +105,37 @@ fn file_meta(path: &Path) -> FileMeta {
     }
 }
 
-/// Default user output directory: %USERPROFILE%\Documents\AI Song Remaster
+/// Default user output directory:
+/// - Windows: %USERPROFILE%\Documents\AI Song Remaster
+/// - Linux/macOS: $HOME/Documents/AI Song Remaster (or $HOME/AI Song Remaster)
 fn default_user_root_dir() -> PathBuf {
-    let home = std::env::var("USERPROFILE").unwrap_or_else(|_| ".".to_string());
-    let docs = PathBuf::from(&home).join("Documents");
-    let root = docs.join("AI Song Remaster");
+    #[cfg(target_os = "windows")]
+    let base = {
+        let home = std::env::var("USERPROFILE").unwrap_or_else(|_| ".".to_string());
+        PathBuf::from(home).join("Documents")
+    };
+    #[cfg(not(target_os = "windows"))]
+    let base = {
+        let home = std::env::var("HOME").unwrap_or_else(|_| ".".to_string());
+        let docs = PathBuf::from(&home).join("Documents");
+        if docs.exists() {
+            docs
+        } else {
+            PathBuf::from(home)
+        }
+    };
+    let root = base.join("AI Song Remaster");
     let _ = std::fs::create_dir_all(root.join("output"));
     root
+}
+
+fn open_folder_in_file_manager(path: &Path) {
+    #[cfg(target_os = "windows")]
+    let _ = Command::new("explorer").arg(path).spawn();
+    #[cfg(target_os = "linux")]
+    let _ = Command::new("xdg-open").arg(path).spawn();
+    #[cfg(target_os = "macos")]
+    let _ = Command::new("open").arg(path).spawn();
 }
 
 fn detect_ui_dir() -> Option<PathBuf> {
@@ -187,7 +211,12 @@ fn main() -> wry::Result<()> {
     let ipc_proxy = proxy.clone();
     let dnd_proxy = proxy.clone();
 
-    let webview = WebViewBuilder::new()
+    #[cfg(target_os = "windows")]
+    let app_url = "http://app.localhost/index.html";
+    #[cfg(not(target_os = "windows"))]
+    let app_url = "app://localhost/index.html";
+
+    let builder = WebViewBuilder::new()
         .with_custom_protocol("app".into(), move |_id, request| {
             let path = request.uri().path().trim_start_matches('/');
             let file_name = if path.is_empty() { "index.html" } else { path };
@@ -224,7 +253,7 @@ fn main() -> wry::Result<()> {
                 }
                 IpcCommand::OpenOutput => {
                     let _ = std::fs::create_dir_all(&*ipc_out);
-                    let _ = Command::new("explorer").arg(&*ipc_out).spawn();
+                    open_folder_in_file_manager(&ipc_out);
                 }
                 IpcCommand::PickFiles => {
                     let p = ipc_proxy.clone();
@@ -431,8 +460,17 @@ fn main() -> wry::Result<()> {
             }
             true
         })
-        .with_url("http://app.localhost/index.html")
-        .build(&window)?;
+        .with_url(app_url);
+
+    #[cfg(target_os = "linux")]
+    let webview = {
+        use tao::platform::unix::WindowExtUnix;
+        use wry::WebViewBuilderExtUnix;
+        let vbox = window.default_vbox().expect("GTK default vbox missing");
+        builder.build_gtk(vbox)?
+    };
+    #[cfg(not(target_os = "linux"))]
+    let webview = builder.build(&window)?;
 
     event_loop.run(move |event, _, control_flow| {
         *control_flow = ControlFlow::Wait;
