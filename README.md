@@ -2,6 +2,8 @@
 
 A lightweight, **100% standalone Windows desktop audio mastering studio** written in Rust + WebView2. Designed for mastering AI-generated songs and stereo mixes to commercial loudness with zero external dependencies — **download a single `.exe` and run**.
 
+![AI Song Remaster Studio](assets/screenshot.png)
+
 ## Features
 
 - **Zero Dependencies (Download & Run):** Single portable `AISongRemaster.exe` (~3.5 MB). No Python, no FFmpeg, no external VSTs, and no installer required.
