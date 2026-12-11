@@ -1,0 +1,21 @@
+[package]
+name = "ai_song_remaster"
+version = "1.0.0"
+edition = "2021"
+
+[dependencies]
+tao = "0.32"
+wry = "0.50"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+rfd = "0.15"
+rodio = "0.20"
+ebur128 = "0.1"
+hound = "3.5"
+rustfft = "6.2"
+mp3lame-encoder = "0.2"
+
+[profile.release]
+opt-level = 3
+lto = true
+strip = true

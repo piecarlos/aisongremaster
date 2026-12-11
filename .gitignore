@@ -1,0 +1,11 @@
+/target
+**/*.rs.bk
+*.pdb
+*.WebView2/
+*.mp3
+*.wav
+*.flac
+*.ogg
+*.m4a
+.DS_Store
+Thumbs.db

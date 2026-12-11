@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Song Remaster</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Kinetic Aura Clash Particle & Shockwave Layer -->
+  <canvas id="fx-canvas" class="fx-canvas"></canvas>
+
+  <!-- Cut-In Master Complete Toast -->
+  <div id="cutin-toast" class="cutin-toast hidden">
+    <div class="cutin-slash"></div>
+    <div class="cutin-body">
+      <span class="cutin-kicker">MASTER COMPLETE</span>
+      <span class="cutin-detail" id="cutin-detail">+3.8 LU • -1.0 dBTP</span>
+    </div>
+  </div>
+
+  <!-- Aura Pentagon Drop Overlay -->
+  <div id="drop-overlay" class="drop-overlay hidden">
+    <div class="drop-overlay-box">
+      <svg class="aura-pentagon" width="66" height="66" viewBox="0 0 100 100" fill="none">
+        <polygon points="50,6 93,37 77,88 23,88 7,37" stroke="#38bdf8" stroke-width="2.2" />
+        <polygon points="50,18 82,42 70,80 30,80 18,42" stroke="#ff3b48" stroke-width="1.5" stroke-dasharray="6 4" />
+      </svg>
+      <div id="drop-overlay-text">DROP AUDIO FILE HERE TO LOAD DECK A</div>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-title">AI SONG REMASTER</span>
+      <span class="brand-badge">STUDIO</span>
+    </div>
+    <div class="topbar-right">
+      <span class="workspace-path" id="workspace-path">Output: Documents\AI Song Remaster</span>
+      <button class="btn btn-dark btn-sm" id="btn-open-output">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+        </svg>
+        <span data-i18n="openOutput">Open Output</span>
+      </button>
+      <select id="lang-select" class="lang-select" title="Language">
+        <option value="en" selected>EN</option>
+        <option value="pt">PT-BR</option>
+        <option value="es">ES</option>
+      </select>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="workspace">
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-top-row">
+        <span class="section-label" data-i18n="tracksHeader">TRACKS</span>
+        <div class="mode-switch" id="mode-switch">
+          <button class="mode-btn active" data-mode="single" data-i18n="modeSingle">Single</button>
+          <button class="mode-btn" data-mode="batch" data-i18n="modeBatch">Batch</button>
+        </div>
+      </div>
+
+      <div id="track-list" class="track-list">
+        <div id="empty-dropzone" class="empty-dropzone">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <span data-i18n="emptyDrop">Drop a track here or on the decks</span>
+        </div>
+      </div>
+
+      <button class="btn btn-crimson-subtle full-width" id="btn-choose-file">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        <span data-i18n="chooseFile">Choose Audio File...</span>
+      </button>
+
+      <div class="divider"></div>
+
+      <div class="section-label" data-i18n="presetsHeader">MASTER PRESETS</div>
+      <div class="preset-list" id="preset-list">
+        <button class="preset-btn active" data-preset="0">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M2 12h2m3-6v12m4-9v6m4-11v16m4-10v4"></path>
+          </svg>
+          <span data-i18n="presetCommercial">Commercial Loud (ISP)</span>
+        </button>
+        <button class="preset-btn" data-preset="1">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+          <span data-i18n="presetClub">Club / Punchy</span>
+        </button>
+        <button class="preset-btn" data-preset="2">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="2"></circle>
+            <path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"></path>
+          </svg>
+          <span data-i18n="presetStreaming">Streaming Safe</span>
+        </button>
+        <button class="preset-btn" data-preset="3">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+          </svg>
+          <span data-i18n="presetAcoustic">Smooth / Acoustic</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-area">
+      <!-- COMPACT CONTROL BAR + COLLAPSIBLE FINE-TUNE -->
+      <section class="studio-card chain-card">
+        <div class="chain-top-row">
+          <div class="format-bar-inline">
+            <span class="format-label" data-i18n="outputFormat">Output Format:</span>
+            <div class="format-pills" id="format-pills">
+              <button class="fmt-pill active" data-fmt="both" data-i18n="fmtBoth">WAV 24-bit + MP3 320k</button>
+              <button class="fmt-pill" data-fmt="wav" data-i18n="fmtWav">WAV 24-bit Only</button>
+              <button class="fmt-pill" data-fmt="mp3" data-i18n="fmtMp3">MP3 320k Only</button>
+            </div>
+          </div>
+          <button class="btn-tune-toggle" id="btn-toggle-tune">
+            <span data-i18n="fineTune">Fine-Tune EQ & Dynamics</span>
+            <span class="chevron" id="tune-chevron">▾</span>
+          </button>
+        </div>
+
+        <div class="sliders-drawer collapsed" id="sliders-drawer">
+          <div class="sliders-grid">
+            <div class="slider-col">
+              <div class="slider-row">
+                <input type="range" id="sl-lufs" min="-16" max="-6.5" step="0.1" value="-9.0" />
+                <span class="num-pill" id="val-lufs">-9.0</span>
+                <label for="sl-lufs" data-i18n="targetLufs">Target Loudness (LUFS)</label>
+              </div>
+              <div class="slider-row">
+                <input type="range" id="sl-tp" min="-2.0" max="-0.3" step="0.1" value="-1.0" />
+                <span class="num-pill" id="val-tp">-1.00</span>
+                <label for="sl-tp" data-i18n="truePeak">True Peak Ceiling (dBTP)</label>
+              </div>
+              <div class="slider-row">
+                <input type="range" id="sl-hp" min="0" max="60" step="1" value="35" />
+                <span class="num-pill" id="val-hp">35.0</span>
+                <label for="sl-hp" data-i18n="highpass">Subsonic High-Pass (Hz)</label>
+              </div>
+              <div class="slider-row">
+                <input type="range" id="sl-ratio" min="1.2" max="4.0" step="0.1" value="2.4" />
+                <span class="num-pill" id="val-ratio">2.40</span>
+                <label for="sl-ratio" data-i18n="compRatio">Compression (Ratio)</label>
+              </div>
+            </div>
+
+            <div class="slider-col">
+              <div class="slider-row">
+                <input type="range" id="sl-mud" min="-4.0" max="1.0" step="0.1" value="-1.5" />
+                <span class="num-pill" id="val-mud">-1.50</span>
+                <label for="sl-mud" data-i18n="mudCut">Low-Mid Clean 260 Hz (dB)</label>
+              </div>
+              <div class="slider-row">
+                <input type="range" id="sl-harsh" min="-4.0" max="1.0" step="0.1" value="-0.8" />
+                <span class="num-pill" id="val-harsh">-0.80</span>
+                <label for="sl-harsh" data-i18n="harshCut">AI Harshness 9.5 kHz (dB)</label>
+              </div>
+              <div class="slider-row">
+                <input type="range" id="sl-air" min="-1.0" max="3.0" step="0.1" value="1.2" />
+                <span class="num-pill" id="val-air">1.20</span>
+                <label for="sl-air" data-i18n="airShelf">Air / Brilliance 13.5 kHz (dB)</label>
+              </div>
+              <div class="checkbox-row">
+                <label class="studio-check">
+                  <input type="checkbox" id="chk-loudmax" checked />
+                  <span class="checkmark"></span>
+                  <span data-i18n="useLoudmax">True Peak ISP Lookahead Limiter</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ACTION BAR + AURA POWER-UP METER -->
+      <div class="action-bar">
+        <button class="btn btn-primary-glow" id="btn-master">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M2 12h2m3-6v12m4-9v6m4-11v16m4-10v4"></path>
+          </svg>
+          <span id="btn-master-label" data-i18n="btnMaster">MASTER TRACK</span>
+        </button>
+        <button class="btn btn-dark btn-lg" id="btn-analyze">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+          <span data-i18n="btnAnalyze">Analyze Track</span>
+        </button>
+        <button class="btn btn-dark btn-lg hidden" id="btn-batch">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span id="btn-batch-label">Batch Master (0)</span>
+        </button>
+
+        <!-- Aura Clash 3-Stage Energy Progress Bar -->
+        <div class="aura-meter hidden" id="aura-meter">
+          <div class="aura-meter-head">
+            <span id="aura-stage">LV.1 ANALYZING</span>
+            <span id="aura-pct">0%</span>
+          </div>
+          <div class="aura-meter-track">
+            <div class="aura-meter-fill" id="aura-meter-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIRTUAL DJ COMPARISON MONITOR -->
+      <section class="studio-card monitor-card" id="monitor-card">
+        <div class="card-title light" data-i18n="monitorHeader">A/B COMPARISON MONITOR (BEFORE vs AFTER)</div>
+
+        <div class="decks-layout">
+          <!-- DECK A -->
+          <div class="deck deck-a" id="deck-a">
+            <div class="deck-header-row">
+              <span class="deck-header" data-i18n="deckATitle">DECK A - BEFORE (ORIGINAL)</span>
+              <span class="deck-badge cyan-badge hidden" id="badge-a">ORIGINAL</span>
+            </div>
+            <div class="deck-top">
+              <div class="turntable-wrap">
+                <div class="platter platter-a" id="platter-a">
+                  <div class="vinyl-disc" id="vinyl-a">
+                    <div class="vinyl-grooves"></div>
+                    <div class="vinyl-sheen"></div>
+                    <div class="vinyl-label label-a">
+                      <span class="disc-title" data-i18n="deckADisc">BEFORE<br/>ORIGINAL</span>
+                      <span class="disc-time" id="time-a">0:00 / 0:00</span>
+                    </div>
+                    <div class="vinyl-spindle"></div>
+                  </div>
+                </div>
+                <svg class="tonearm" id="arm-a" viewBox="0 0 46 116">
+                  <circle cx="30" cy="18" r="10" fill="#2b303d" stroke="#626a7e" stroke-width="1.5"/>
+                  <circle cx="30" cy="18" r="4" fill="#a6b0c4"/>
+                  <path d="M30 18 C34 45, 29 72, 14 96" fill="none" stroke="#c8d0df" stroke-width="3" stroke-linecap="round"/>
+                  <rect x="8" y="92" width="10" height="7" rx="1.5" transform="rotate(28 13 95)" fill="#555d70" stroke="#9aa4b8" stroke-width="1"/>
+                </svg>
+                <div class="pitch-fader">
+                  <div class="pitch-track"></div>
+                  <div class="pitch-cap"></div>
+                </div>
+              </div>
+
+              <div class="deck-controls-right">
+                <canvas class="wave-canvas" id="wave-a" width="240" height="76"></canvas>
+                <div class="transport-row">
+                  <button class="btn btn-transport" id="play-a" title="Play Original">
+                    <svg class="ic-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                      <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                    </svg>
+                    <svg class="ic-pause hidden" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                      <rect x="6" y="4" width="4" height="16"></rect>
+                      <rect x="14" y="4" width="4" height="16"></rect>
+                    </svg>
+                  </button>
+                  <button class="btn btn-transport" id="cue-a">CUE</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="telemetry-box" id="telemetry-a">
+              <div class="telemetry-placeholder" data-i18n="awaitingMetrics">Drop a track and click Analyze or Master...</div>
+            </div>
+          </div>
+
+          <!-- CENTER MIXER (AURA CLASH CROSSFADER) -->
+          <div class="center-mixer">
+            <div class="crossfader-box">
+              <div class="mixer-title" data-i18n="listenCompare">A/B COMPARISON</div>
+              <div class="xf-labels">
+                <span class="cyan" data-i18n="xfBefore">[A: BEFORE]</span>
+                <span class="muted">← CLASH →</span>
+                <span class="crimson" data-i18n="xfAfter">[B: AFTER]</span>
+              </div>
+              <div class="xf-stage">
+                <canvas id="xf-clash-canvas" class="xf-clash-canvas" width="214" height="34"></canvas>
+                <input type="range" id="crossfader" class="dj-crossfader" min="0" max="1" step="0.01" value="0" />
+              </div>
+            </div>
+
+            <div class="vu-row">
+              <canvas class="vu-canvas" id="vu-a" width="108" height="32"></canvas>
+              <canvas class="vu-canvas" id="vu-b" width="108" height="32"></canvas>
+            </div>
+
+            <div class="ab-buttons">
+              <button class="ab-btn active-a" id="btn-listen-a">
+                <svg class="cyan" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                </svg>
+                <span data-i18n="listenBefore">LISTEN BEFORE</span>
+              </button>
+              <button class="ab-btn" id="btn-listen-b">
+                <svg class="crimson" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                </svg>
+                <span data-i18n="listenAfter">LISTEN AFTER</span>
+              </button>
+            </div>
+
+            <button class="btn btn-loop" id="btn-loop" title="Loop">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="17 1 21 5 17 9"></polyline>
+                <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                <polyline points="7 23 3 19 7 15"></polyline>
+                <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+              </svg>
+              <span id="loop-label" data-i18n="loopOff">LOOP</span>
+            </button>
+          </div>
+
+          <!-- DECK B -->
+          <div class="deck deck-b" id="deck-b">
+            <div class="deck-header-row">
+              <span class="deck-header" data-i18n="deckBTitle">DECK B - AFTER (MASTER)</span>
+              <span class="deck-badge crimson-badge hidden" id="badge-b">+0.0 LU</span>
+            </div>
+            <div class="deck-top">
+              <div class="turntable-wrap">
+                <div class="platter platter-b" id="platter-b">
+                  <div class="vinyl-disc" id="vinyl-b">
+                    <div class="vinyl-grooves"></div>
+                    <div class="vinyl-sheen"></div>
+                    <div class="vinyl-label label-b">
+                      <span class="disc-title" data-i18n="deckBDisc">AFTER<br/>MASTER</span>
+                      <span class="disc-time" id="time-b">0:00 / 0:00</span>
+                    </div>
+                    <div class="vinyl-spindle"></div>
+                  </div>
+                </div>
+                <svg class="tonearm" id="arm-b" viewBox="0 0 46 116">
+                  <circle cx="30" cy="18" r="10" fill="#2b303d" stroke="#626a7e" stroke-width="1.5"/>
+                  <circle cx="30" cy="18" r="4" fill="#a6b0c4"/>
+                  <path d="M30 18 C34 45, 29 72, 14 96" fill="none" stroke="#c8d0df" stroke-width="3" stroke-linecap="round"/>
+                  <rect x="8" y="92" width="10" height="7" rx="1.5" transform="rotate(28 13 95)" fill="#555d70" stroke="#9aa4b8" stroke-width="1"/>
+                </svg>
+                <div class="pitch-fader">
+                  <div class="pitch-track"></div>
+                  <div class="pitch-cap"></div>
+                </div>
+              </div>
+
+              <div class="deck-controls-right">
+                <canvas class="wave-canvas" id="wave-b" width="240" height="76"></canvas>
+                <div class="transport-row">
+                  <button class="btn btn-transport" id="play-b" title="Play Master">
+                    <svg class="ic-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                      <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                    </svg>
+                    <svg class="ic-pause hidden" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                      <rect x="6" y="4" width="4" height="16"></rect>
+                      <rect x="14" y="4" width="4" height="16"></rect>
+                    </svg>
+                  </button>
+                  <button class="btn btn-transport" id="cue-b">CUE</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="telemetry-box" id="telemetry-b">
+              <div class="telemetry-placeholder" data-i18n="awaitingMaster">Run Master Track to load Deck B...</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- STATUS BAR -->
+  <footer class="statusbar">
+    <div class="status-left">
+      <span class="status-dot" id="status-dot"></span>
+      <span id="status-text">Ready. Drop an audio file anywhere to load Deck A.</span>
+    </div>
+    <div class="status-right" id="status-meta">Native Rust DSP • 44.1 kHz • 64-bit EQ • True Peak ISP</div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
