@@ -17,13 +17,18 @@ use serde_json::{json, Value};
 use tao::dpi::LogicalSize;
 use tao::event::{Event, WindowEvent};
 use tao::event_loop::{ControlFlow, EventLoopBuilder};
-use tao::window::WindowBuilder;
+use tao::window::{Icon, WindowBuilder};
 use wry::http::{header::CONTENT_TYPE, Response};
 use wry::{DragDropEvent, WebViewBuilder};
 
 const EMBED_HTML: &str = include_str!("../ui/index.html");
 const EMBED_CSS: &str = include_str!("../ui/styles.css");
 const EMBED_JS: &str = include_str!("../ui/app.js");
+const ICON_RGBA_64: &[u8] = include_bytes!("../assets/icon_64x64.rgba");
+
+fn load_window_icon() -> Option<Icon> {
+    Icon::from_rgba(ICON_RGBA_64.to_vec(), 64, 64).ok()
+}
 
 enum UserEvent {
     JsEvent(String),
@@ -161,6 +166,7 @@ fn main() -> wry::Result<()> {
 
     let window = WindowBuilder::new()
         .with_title("AI Song Remaster")
+        .with_window_icon(load_window_icon())
         .with_inner_size(LogicalSize::new(1280.0, 780.0))
         .with_min_inner_size(LogicalSize::new(1060.0, 680.0))
         .build(&event_loop)

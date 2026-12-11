@@ -1,6 +1,6 @@
 [package]
 name = "ai_song_remaster"
-version = "1.0.1"
+version = "1.0.2"
 edition = "2021"
 
 [dependencies]
@@ -14,6 +14,9 @@ ebur128 = "0.1"
 hound = "3.5"
 rustfft = "6.2"
 mp3lame-encoder = "0.2"
+
+[target.'cfg(windows)'.build-dependencies]
+winres = "0.1"
 
 [profile.release]
 opt-level = 3
